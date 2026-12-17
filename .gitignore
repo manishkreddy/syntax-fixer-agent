@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 fixed_repo/
 phase2/evaluation/results.json
+*.zip
