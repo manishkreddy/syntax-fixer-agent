@@ -1,0 +1,22 @@
+[
+  {"id": 1, "code": "def greet(name)\n    print(\"Hi\", name)\n", "question": "what is wrong with line 1",
+   "correct": "Missing ':' at the end of the def header. Fix: def greet(name):", "phase1": ""},
+  {"id": 2, "code": "x = 10\nif x = 10:\n    print(\"ten\")\n", "question": "how do I fix line 2",
+   "correct": "'=' is assignment; a condition needs '=='. Fix: if x == 10:", "phase1": ""},
+  {"id": 3, "code": "print(\"Hello world\"\nx = 1\n", "question": "what is wrong with line 1",
+   "correct": "The '(' is never closed. Fix: print(\"Hello world\")", "phase1": ""},
+  {"id": 4, "code": "name = \"Alice\nprint(name)\n", "question": "how do I fix line 1",
+   "correct": "Unterminated string literal. Fix: name = \"Alice\"", "phase1": ""},
+  {"id": 5, "code": "print \"Hello\"\n", "question": "what is wrong with line 1",
+   "correct": "Python 2 print statement; Python 3 needs print(\"Hello\")", "phase1": ""},
+  {"id": 6, "code": "n = 3\nwhlie n > 0:\n    n -= 1\n", "question": "how do I fix line 2",
+   "correct": "'whlie' is a misspelling of 'while'. Fix: while n > 0:", "phase1": ""},
+  {"id": 7, "code": "def f():\nreturn 1\n", "question": "what is wrong with line 2",
+   "correct": "IndentationError: expected an indented block after the def. Fix: indent 'return 1'", "phase1": ""},
+  {"id": 8, "code": "x = 5\n    y = 6\n", "question": "what is wrong with line 2",
+   "correct": "IndentationError: unexpected indent. Fix: remove the indentation of line 2", "phase1": ""},
+  {"id": 9, "code": "nums = [1, 2, 3)\n", "question": "how do I fix line 1",
+   "correct": "')' does not match the opening '['. Fix: nums = [1, 2, 3]", "phase1": ""},
+  {"id": 10, "code": "nums = [1 2 3]\n", "question": "what is wrong with line 1",
+   "correct": "Missing commas between list items. Fix: nums = [1, 2, 3]", "phase1": ""}
+]

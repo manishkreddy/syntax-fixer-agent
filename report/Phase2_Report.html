@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Phase 2 Report: AI Agent for Correcting Syntax Errors in GitHub Repos</title><style>
+@page { size: A4; }
+body { font-family: 'DejaVu Sans', Helvetica, Arial, sans-serif; font-size: 10.5pt; color: #1f2933; line-height: 1.45; }
+section { page-break-before: always; }
+section.cover { page-break-before: avoid; }
+h1 { font-size: 24pt; margin: 6px 0 4px; color: #0b2a6f; }
+h2 { font-size: 15pt; color: #0b2a6f; border-bottom: 2px solid #1a56db; padding-bottom: 3px; margin-top: 4px; }
+h3 { font-size: 11.5pt; margin: 14px 0 4px; }
+h4 { font-size: 10.5pt; margin: 10px 0 4px; color: #334e68; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 9pt; background: #f1f3f5; padding: 0 3px; border-radius: 3px; }
+pre.code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.6pt; background: #f6f8fa; border: 1px solid #d9dee4;
+  border-radius: 5px; padding: 7px 9px; white-space: pre-wrap; margin: 4px 0; }
+pre.code .ln { color: #9aa5b1; } pre.code .hl { background: #fff3c4; display: inline-block; width: 100%; }
+pre.small, .small { font-size: 8.2pt; } pre.tiny { font-size: 7.6pt; padding: 3px 5px; }
+.kicker { text-transform: uppercase; letter-spacing: 2px; color: #52606d; font-size: 9pt; margin-top: 30px; }
+.sub { font-size: 12.5pt; color: #334e68; margin-bottom: 24px; }
+.gh { border: 2px solid #1a56db; background: #e8f0fe; border-radius: 8px; padding: 14px 16px; margin: 18px 0; }
+.gh a { font-size: 14pt; font-weight: bold; color: #0b2a6f; word-break: break-all; }
+.ghlabel { font-size: 9pt; color: #334e68; margin-bottom: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+th, td { border: 1px solid #cbd2d9; padding: 5px 6px; vertical-align: top; text-align: left; }
+th { background: #e8f0fe; font-size: 9.2pt; }
+table.meta td { border: none; padding: 3px 8px 3px 0; } table.meta td:first-child { color: #52606d; width: 110px; }
+table.small td, table.small th { font-size: 8.2pt; padding: 3px 5px; }
+table.cmp td { font-size: 9pt; } table.q10 td { font-size: 8.3pt; } table.q10 td:first-child { width: 14px; }
+.toc { margin-top: 20px; } .toc ol { margin: 4px 0; }
+.note-box { margin-top: 18px; background: #e7f6ec; border-left: 4px solid #1e8449; padding: 8px 12px; font-size: 9.5pt; }
+.fill { background: #fff3c4; border: 1px dashed #c99a06; color: #7a5b00; padding: 0 3px; font-style: italic; }
+.yes { color: #1e8449; font-weight: bold; } .no { color: #c0392b; font-weight: bold; }
+.query { page-break-inside: auto; margin-bottom: 10px; }
+.explain { background: #fdecea; border-left: 4px solid #c0392b; padding: 6px 10px; font-size: 9.3pt; }
+.legend { font-size: 8.8pt; } .lg { padding: 0 4px; border-radius: 3px; border: 1px solid; font-size: 8pt; }
+.lg.goal { background: #e8f0fe; border-color: #1a56db; } .lg.ok { background: #f6f7f9; border-color: #8a94a6; }
+.lg.fact { background: #e7f6ec; border-color: #1e8449; } .lg.fail { background: #fdecea; border-color: #c0392b; }
+.lg.empty { background: #1f2933; color: #fff; }
+.two { display: flex; gap: 12px; } .two > div { flex: 1; min-width: 0; }
+.essay p { text-align: justify; margin: 6px 0; }
+.tree { margin: 6px 0 8px; font-family: 'DejaVu Sans Mono', monospace; }
+.tkids { margin-left: 9px; padding-left: 12px; border-left: 1.3px solid #9aa5b1; }
+.tn { position: relative; }
+.tkids > .tn::before { content: ''; position: absolute; left: -12px; top: 13px; width: 12px; border-top: 1.3px solid #9aa5b1; }
+.tbox { border: 1.3px solid #8a94a6; background: #f6f7f9; border-radius: 5px; padding: 4px 8px 4px; margin: 4px 0;
+  break-inside: avoid; page-break-inside: avoid; overflow: hidden; }
+.ttext { font-size: 8.8pt; font-weight: bold; word-break: break-word; }
+.tnote { font-size: 7.6pt; color: #52606d; word-break: break-word; }
+.tbox.goal { background: #e8f0fe; border-color: #1a56db; } .tbox.goal .ttext { color: #0b2a6f; }
+.tbox.fact { background: #e7f6ec; border-color: #1e8449; } .tbox.fact .ttext { color: #0e4d27; }
+.tbox.fail { background: #fdecea; border-color: #c0392b; } .tbox.fail .ttext { color: #7b1d14; }
+.tbox.empty { background: #1f2933; border-color: #1f2933; } .tbox.empty .ttext { color: #fff; } .tbox.empty .tnote { color: #d0d6de; }
+.badge { float: right; font-family: Helvetica, Arial, sans-serif; font-size: 7pt; font-weight: bold; color: #fff;
+  background: #8a94a6; border-radius: 3px; padding: 1px 5px; margin-left: 6px; }
+.goal .badge { background: #1a56db; } .fact .badge { background: #1e8449; } .fail .badge { background: #c0392b; }
+.empty .badge { background: #fff; color: #1f2933; }
+table.q10 td:nth-child(2) { width: 24%; } table.q10 td:nth-child(5) { width: 22%; }
+</style></head>
+<body>
+<section class="cover">
+  <div class="kicker">Phase 2 Assignment · Soft copy</div>
+  <h1>AI Agent for Correcting Syntax Errors in GitHub Repos</h1>
+  <div class="sub">Phase 2 Report: Offline Knowledge-Based Agent (No External APIs)</div>
+  <div class="gh">
+    <div class="ghlabel">GitHub repository (code in the <code>phase2/</code> folder)</div>
+    <a href="https://github.com/&lt;your-username&gt;/syntax-fixer-agent">https://github.com/&lt;your-username&gt;/syntax-fixer-agent</a>
+  </div>
+  <table class="meta">
+    <tr><td>Name</td><td>&lt;Your Name&gt;</td></tr>
+    <tr><td>USN</td><td>&lt;Your USN / Roll No.&gt;</td></tr>
+    <tr><td>Course</td><td>&lt;Course name and code&gt;</td></tr>
+    <tr><td>Institution</td><td>&lt;College / Department&gt;</td></tr>
+    <tr><td>Submitted to</td><td>&lt;Faculty name&gt;</td></tr>
+    <tr><td>Date</td><td>December 2026</td></tr>
+  </table>
+  <div class="toc">
+    <b>Contents</b>
+    <ol>
+      <li>GitHub link, code, knowledge base and how to run it</li>
+      <li>Proof by contradiction (resolution refutation) trees, including NO answers</li>
+      <li>Forward and backward chaining trees with substitutions</li>
+      <li>Comparison: with API (Phase 1) vs without API (Phase 2)</li>
+      <li>Ten queries: Phase 1 vs Phase 2</li>
+      <li>Appendix: full knowledge base, demo run, robustness test</li>
+    </ol>
+  </div>
+  <div class="note-box">The Phase 2 agent uses <b>no external APIs</b>. There are no LLM or web-service calls and
+  no third-party packages, only the Python standard library. All reasoning is done by its own
+  first-order-logic engine over a knowledge base file.</div>
+</section>
+
+<section>
+<h2>1. GitHub link, code, knowledge base and README</h2>
+<p><b>Repository:</b> <a href="https://github.com/&lt;your-username&gt;/syntax-fixer-agent">https://github.com/&lt;your-username&gt;/syntax-fixer-agent</a><br>
+Phase 2 code: <a href="https://github.com/&lt;your-username&gt;/syntax-fixer-agent/tree/main/phase2">https://github.com/&lt;your-username&gt;/syntax-fixer-agent/tree/main/phase2</a><br>
+Knowledge base: <a href="https://github.com/&lt;your-username&gt;/syntax-fixer-agent/blob/main/phase2/knowledge_base.pl">phase2/knowledge_base.pl</a> ·
+README (how to run): <a href="https://github.com/&lt;your-username&gt;/syntax-fixer-agent/blob/main/phase2/README.md">phase2/README.md</a></p>
+
+<h3>1.1 Repository layout</h3>
+<pre class="code">phase2/
+├── knowledge_base.pl        ← the knowledge base (34 rules, 41 static facts)
+├── main.py                  ← command-line interface
+├── README.md                ← how to run
+├── agent/
+│   ├── logic.py             ← terms, unification, substitution, KB parser
+│   ├── inference.py         ← forward chaining, backward chaining, resolution refutation
+│   ├── fact_extractor.py    ← source code → ground facts (perception)
+│   ├── agent.py             ← diagnose, repair, NL questions, "why" explanations
+│   └── repo_scanner.py      ← git clone a GitHub repo / walk a folder, repair every .py file
+├── examples/                ← buggy_calc.py, student_grades.py
+├── evaluation/              ← 10 queries, mutation test on real repositories
+└── tests/                   ← unit tests (python -m unittest discover -s tests)
+report/                      ← this report's generator</pre>
+
+<h3>1.2 How to run (from the README)</h3>
+<p>Requires only Python 3.8+ (and <code>git</code> to scan a repository by URL). Nothing to install.</p>
+<pre class="code">cd phase2
+python main.py demo                                              # quick demonstration
+python main.py fix examples/student_grades.py                    # diagnose + repair a file
+python main.py ask examples/buggy_calc.py "what is wrong with line 5" --method all --why
+python main.py ask examples/buggy_calc.py "missing_colon(l4)" --method resolution
+python main.py chat examples/buggy_calc.py                       # interactive questions
+python main.py scan https://github.com/&lt;user&gt;/&lt;repo&gt; --out fixed_repo   # whole repository</pre>
+
+<h3>1.3 Architecture: perceive → reason → act</h3>
+<ol>
+<li><b>Perceive.</b> <code>fact_extractor.py</code> reads the source text and writes only observations as facts, such as
+<code>starts_with(l1, def)</code>, <code>lacks_colon(l1)</code>, <code>unmatched_open(l6, paren)</code> and
+<code>next_code_line(l1, l2)</code>. It uses a hand-written scanner, because Python's own parser stops at the first error.</li>
+<li><b>Reason.</b> The facts are added to <code>knowledge_base.pl</code>. Horn-clause rules derive
+<code>syntax_error(Line, Kind)</code> and <code>fix(Line, Action)</code> using forward chaining, backward chaining or
+resolution refutation, all implemented in <code>inference.py</code> with Robinson unification.</li>
+<li><b>Act.</b> The agent applies every derived <code>fix</code> and re-runs the reasoning, because one fix can reveal
+another. It then verifies the result with Python's built-in <code>compile()</code>. Files that already compile are never changed.</li>
+</ol>
+
+<h3>1.4 The knowledge base (excerpt; the full listing is in Appendix A)</h3>
+<pre class="code">% language facts
+block_keyword(def).  block_keyword(if).  conditional_keyword(if).  closer(paren, ')').
+misspelling(retrun, return).  misspelling(whlie, while).  quote_char(double, '"').
+% detection rules
+compound_header(L)    :- starts_with(L, K), block_keyword(K).
+missing_colon(L)      :- compound_header(L), lacks_colon(L).
+unclosed_bracket(L,B) :- unmatched_open(L, B).
+assign_in_condition(L):- conditional_header(L), single_equals(L).
+% classification and correction rules
+syntax_error(L, missing_colon) :- missing_colon(L).
+fix(L, append(':'))            :- missing_colon(L).
+fix(L, append(C))              :- unclosed_bracket(L, B), closer(B, C).</pre>
+
+<h3>1.5 Running example used in Sections 2 and 3: <code>examples/buggy_calc.py</code></h3>
+<div class="two">
+<div><pre class="code"><span class="hl"><span class="ln"> 1</span> def add(a, b)</span>
+<span><span class="ln"> 2</span>     return a + b</span>
+<span><span class="ln"> 3</span>  </span>
+<span><span class="ln"> 4</span> def divide(a, b):</span>
+<span class="hl"><span class="ln"> 5</span>     if b = 0:</span>
+<span class="hl"><span class="ln"> 6</span>         print(&quot;cannot divide by zero&quot;</span>
+<span><span class="ln"> 7</span>         return None</span>
+<span><span class="ln"> 8</span>     return a / b</span>
+<span><span class="ln"> 9</span>  </span>
+<span class="hl"><span class="ln">10</span> for i in range(3)</span>
+<span><span class="ln">11</span>     print(add(i, 2))</span></pre></div>
+<div><p>Facts extracted for the relevant lines (selection):</p>
+<pre class="code small">starts_with(l1, def).
+lacks_colon(l1).
+empty_body(l1).
+starts_with(l2, return).
+lacks_colon(l2).
+empty_body(l2).
+plain_statement(l2).
+starts_with(l4, def).
+empty_body(l4).
+starts_with(l5, if).
+empty_body(l5).
+single_equals(l5).
+starts_with(l6, print).
+lacks_colon(l6).
+empty_body(l6).
+plain_statement(l6).
+unmatched_open(l6, paren).
+next_code_line(l1, l2).
+indented_more(l2, l1).
+next_code_line(l2, l4).
+not_indented_after(l2, l4).
+next_code_line(l4, l5).
+indented_more(l5, l4).
+next_code_line(l5, l6).
+indented_more(l6, l5).
+next_code_line(l6, l7).
+not_indented_after(l6, l7).</pre></div>
+</div>
+</section>
+<section><h2>2. Proof by contradiction (resolution refutation)</h2>
+<p><b>Method.</b> Every rule <i>b<sub>1</sub> ∧ … ∧ b<sub>n</sub> ⇒ h</i> is written in clausal form
+<i>¬b<sub>1</sub> ∨ … ∨ ¬b<sub>n</sub> ∨ h</i>, and every fact is a one-literal clause. To prove a query <i>q</i>, we
+<b>assume the opposite</b> and add <i>¬q</i> to the knowledge base. We then resolve repeatedly: the left-most negative literal
+is cancelled against a clause that contains the same atom positively, after unifying the two with the substitution
+θ shown on each step. If we reach the <b>empty clause □</b>, then KB ∧ ¬q is a contradiction, so KB ⊨ q and the answer is
+<b>YES</b>. The bindings collected on the way are the answer. If every branch closes without □, there is no contradiction
+and the answer is <b>NO</b>. Because the KB is made of Horn clauses, this linear (SLD) resolution is complete.</p>
+<p class="legend"><span class="lg goal">QUERY</span> negated query · <span class="lg ok">resolvent</span> ·
+<span class="lg fact">FACT</span> · <span class="lg fail">✗ FAIL</span> branch closes without contradiction ·
+<span class="lg empty">□</span> empty clause = contradiction. Each box shows the new clause, and under it the KB clause that was used and θ.</p>
+<div class="query"><h3>Q1: “Is line 1 missing a colon?” → <code>missing_colon(l1)</code></h3>
+<p>Negated query added to KB: <code>¬missing_colon(l1)</code> · Result: <span class="yes">YES</span>  · 0.17 ms</p>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">¬missing_colon(l1)</div><div class="tnote">negated query (assume the opposite)</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬compound_header(l1) ∨ ¬lacks_colon(l1)</div><div class="tnote">resolve with R3: ¬compound_header(L) ∨ ¬lacks_colon(L) ∨ missing_colon(L)  θ={L/l1}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬starts_with(l1, K_2) ∨ ¬block_keyword(K_2) ∨ ¬lacks_colon(l1)</div><div class="tnote">resolve with R1: ¬starts_with(L, K) ∨ ¬block_keyword(K) ∨ compound_header(L)  θ={L/l1}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬block_keyword(def) ∨ ¬lacks_colon(l1)</div><div class="tnote">resolve with F44: starts_with(l1, def)  θ={K/def}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬lacks_colon(l1)</div><div class="tnote">resolve with F1: block_keyword(def)  θ={}</div></div><div class="tkids"><div class="tn"><div class="tbox empty"><span class="badge">□ CONTRADICTION</span><div class="ttext">□</div><div class="tnote">resolve with F45: lacks_colon(l1)  θ={}</div></div></div></div></div></div></div></div></div></div></div></div></div></div></div>
+<div class="query"><h3>Q2: “What is wrong with line 5?” → <code>syntax_error(l5, E)</code></h3>
+<p>Negated query added to KB: <code>¬syntax_error(l5, E)</code> · Result: <span class="yes">YES</span> E = assignment_in_condition · 0.59 ms</p>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">¬syntax_error(l5, E)</div><div class="tnote">negated query (assume the opposite); answer {E/assignment_in_condition}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬missing_colon(l5)</div><div class="tnote">resolve with R13: ¬missing_colon(L) ∨ syntax_error(L, missing_colon)  θ={L/l5, E/missing_colon}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬compound_header(l5) ∨ ¬lacks_colon(l5)</div><div class="tnote">resolve with R3: ¬compound_header(L) ∨ ¬lacks_colon(L) ∨ missing_colon(L)  θ={L/l5}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬starts_with(l5, K_8) ∨ ¬block_keyword(K_8) ∨ ¬lacks_colon(l5)</div><div class="tnote">resolve with R1: ¬starts_with(L, K) ∨ ¬block_keyword(K) ∨ compound_header(L)  θ={L/l5}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬block_keyword(if) ∨ ¬lacks_colon(l5)</div><div class="tnote">resolve with F59: starts_with(l5, if)  θ={K/if}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬lacks_colon(l5)</div><div class="tnote">resolve with F3: block_keyword(if)  θ={}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains lacks_colon(l5) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div></div></div></div></div></div></div><div class="tn"><div class="tbox ok"><div class="ttext">¬unclosed_bracket(l5, B_36)</div><div class="tnote">resolve with R14: ¬unclosed_bracket(L, B) ∨ syntax_error(L, unclosed_bracket(B))  θ={L/l5, E/unclosed_bracket(B_36)}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬unmatched_open(l5, B_37)</div><div class="tnote">resolve with R4: ¬unmatched_open(L, B) ∨ unclosed_bracket(L, B)  θ={L/l5, B/B_37}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains unmatched_open(l5, B_37) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div><div class="tn"><div class="tbox ok"><div class="ttext">¬wrong_closer(l5, F_39, E_39)</div><div class="tnote">resolve with R15: ¬wrong_closer(L, F, E) ∨ syntax_error(L, mismatched_bracket(F, E))  θ={L/l5, E/mismatched_bracket(F_39, E_39)}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬mismatched_close(l5, Found_40, B_40) ∨ ¬closer(B_40, Expected_40)</div><div class="tnote">resolve with R5: ¬mismatched_close(L, Found, B) ∨ ¬closer(B, Expected) ∨ wrong_closer(L, Found, Expected)  θ={L/l5, F/Found_40, E/Expected_40}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains mismatched_close(l5, Found_40, B_40) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div><div class="tn"><div class="tbox ok"><div class="ttext">¬unclosed_string(l5, Q_41)</div><div class="tnote">resolve with R16: ¬unclosed_string(L, Q) ∨ syntax_error(L, unterminated_string)  θ={L/l5, E/unterminated_string}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬unterminated_string(l5, K_42) ∨ ¬quote_char(K_42, Q_42)</div><div class="tnote">resolve with R6: ¬unterminated_string(L, K) ∨ ¬quote_char(K, Q) ∨ unclosed_string(L, Q)  θ={L/l5, Q/Q_42}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains unterminated_string(l5, K_42) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div><div class="tn"><div class="tbox ok"><div class="ttext">¬assign_in_condition(l5)</div><div class="tnote">resolve with R17: ¬assign_in_condition(L) ∨ syntax_error(L, assignment_in_condition)  θ={L/l5, E/assignment_in_condition}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬conditional_header(l5) ∨ ¬single_equals(l5)</div><div class="tnote">resolve with R7: ¬conditional_header(L) ∨ ¬single_equals(L) ∨ assign_in_condition(L)  θ={L/l5}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬starts_with(l5, K_45) ∨ ¬conditional_keyword(K_45) ∨ ¬single_equals(l5)</div><div class="tnote">resolve with R2: ¬starts_with(L, K) ∨ ¬conditional_keyword(K) ∨ conditional_header(L)  θ={L/l5}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬conditional_keyword(if) ∨ ¬single_equals(l5)</div><div class="tnote">resolve with F59: starts_with(l5, if)  θ={K/if}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬single_equals(l5)</div><div class="tnote">resolve with F12: conditional_keyword(if)  θ={}</div></div><div class="tkids"><div class="tn"><div class="tbox empty"><span class="badge">□ CONTRADICTION</span><div class="ttext">□</div><div class="tnote">resolve with F61: single_equals(l5)  θ={}</div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div>
+<div class="query"><h3>Q3: “How do I fix line 6?” → <code>fix(l6, A)</code></h3>
+<p>Negated query added to KB: <code>¬fix(l6, A)</code> · Result: <span class="yes">YES</span> A = append(&#x27;)&#x27;) · 0.27 ms</p>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">¬fix(l6, A)</div><div class="tnote">negated query (assume the opposite); answer {A/append(&#x27;)&#x27;)}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬missing_colon(l6)</div><div class="tnote">resolve with R23: ¬missing_colon(L) ∨ fix(L, append(&#x27;:&#x27;))  θ={L/l6, A/append(&#x27;:&#x27;)}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬compound_header(l6) ∨ ¬lacks_colon(l6)</div><div class="tnote">resolve with R3: ¬compound_header(L) ∨ ¬lacks_colon(L) ∨ missing_colon(L)  θ={L/l6}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬starts_with(l6, K_54) ∨ ¬block_keyword(K_54) ∨ ¬lacks_colon(l6)</div><div class="tnote">resolve with R1: ¬starts_with(L, K) ∨ ¬block_keyword(K) ∨ compound_header(L)  θ={L/l6}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬block_keyword(print) ∨ ¬lacks_colon(l6)</div><div class="tnote">resolve with F64: starts_with(l6, print)  θ={K/print}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains block_keyword(print) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div></div></div></div></div><div class="tn"><div class="tbox ok"><div class="ttext">¬unclosed_bracket(l6, B_75) ∨ ¬closer(B_75, C_75)</div><div class="tnote">resolve with R24: ¬unclosed_bracket(L, B) ∨ ¬closer(B, C) ∨ fix(L, append(C))  θ={L/l6, A/append(C_75)}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬unmatched_open(l6, B_76) ∨ ¬closer(B_76, C_75)</div><div class="tnote">resolve with R4: ¬unmatched_open(L, B) ∨ unclosed_bracket(L, B)  θ={L/l6, B/B_76}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬closer(paren, C_75)</div><div class="tnote">resolve with F91: unmatched_open(l6, paren)  θ={B/paren}</div></div><div class="tkids"><div class="tn"><div class="tbox empty"><span class="badge">□ CONTRADICTION</span><div class="ttext">□</div><div class="tnote">resolve with F15: closer(paren, &#x27;)&#x27;)  θ={C/&#x27;)&#x27;}</div></div></div></div></div></div></div></div></div></div></div></div></div>
+<div class="query"><h3>Q1-NO: “Is line 4 missing a colon?” → <code>missing_colon(l4)</code></h3>
+<p>Negated query added to KB: <code>¬missing_colon(l4)</code> · Result: <span class="no">NO</span> · 0.15 ms</p>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">¬missing_colon(l4)</div><div class="tnote">negated query (assume the opposite); every branch closed without □ ⇒ KB ⊭ query</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬compound_header(l4) ∨ ¬lacks_colon(l4)</div><div class="tnote">resolve with R3: ¬compound_header(L) ∨ ¬lacks_colon(L) ∨ missing_colon(L)  θ={L/l4}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬starts_with(l4, K_80) ∨ ¬block_keyword(K_80) ∨ ¬lacks_colon(l4)</div><div class="tnote">resolve with R1: ¬starts_with(L, K) ∨ ¬block_keyword(K) ∨ compound_header(L)  θ={L/l4}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬block_keyword(def) ∨ ¬lacks_colon(l4)</div><div class="tnote">resolve with F55: starts_with(l4, def)  θ={K/def}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬lacks_colon(l4)</div><div class="tnote">resolve with F1: block_keyword(def)  θ={}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains lacks_colon(l4) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div></div></div></div></div></div></div></div><p class='explain'><b>How a NO answer looks:</b> each branch ends in a red ✗ box, because no clause in the KB contains the remaining literal positively, so it cannot be cancelled. The search finishes without producing □. Since no contradiction can be derived, KB ∧ ¬q is consistent, KB does not entail q, and the agent answers <b>NO</b>. This follows the closed-world reading of the KB.</p></div>
+<div class="query"><h3>Q3-NO: “Should a &#x27;)&#x27; be added to line 4?” → <code>fix(l4, append(&#x27;)&#x27;))</code></h3>
+<p>Negated query added to KB: <code>¬fix(l4, append(&#x27;)&#x27;))</code> · Result: <span class="no">NO</span> · 0.20 ms</p>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">¬fix(l4, append(&#x27;)&#x27;))</div><div class="tnote">negated query (assume the opposite); every branch closed without □ ⇒ KB ⊭ query</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬unclosed_bracket(l4, B_109) ∨ ¬closer(B_109, &#x27;)&#x27;)</div><div class="tnote">resolve with R24: ¬unclosed_bracket(L, B) ∨ ¬closer(B, C) ∨ fix(L, append(C))  θ={L/l4, C/&#x27;)&#x27;}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬unmatched_open(l4, B_110) ∨ ¬closer(B_110, &#x27;)&#x27;)</div><div class="tnote">resolve with R4: ¬unmatched_open(L, B) ∨ unclosed_bracket(L, B)  θ={L/l4, B/B_110}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains unmatched_open(l4, B_110) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div><div class="tn"><div class="tbox ok"><div class="ttext">¬unclosed_string(l4, &#x27;)&#x27;)</div><div class="tnote">resolve with R26: ¬unclosed_string(L, Q) ∨ fix(L, append(Q))  θ={L/l4, Q/&#x27;)&#x27;}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">¬unterminated_string(l4, K_114) ∨ ¬quote_char(K_114, &#x27;)&#x27;)</div><div class="tnote">resolve with R6: ¬unterminated_string(L, K) ∨ ¬quote_char(K, Q) ∨ unclosed_string(L, Q)  θ={L/l4, Q/&#x27;)&#x27;}</div></div><div class="tkids"><div class="tn"><div class="tbox fail"><span class="badge">✗ FAIL</span><div class="ttext">no clause contains unterminated_string(l4, K_114) positively</div><div class="tnote">branch closed, no contradiction here</div></div></div></div></div></div></div></div></div></div><p class='explain'><b>How a NO answer looks:</b> each branch ends in a red ✗ box, because no clause in the KB contains the remaining literal positively, so it cannot be cancelled. The search finishes without producing □. Since no contradiction can be derived, KB ∧ ¬q is consistent, KB does not entail q, and the agent answers <b>NO</b>. This follows the closed-world reading of the KB.</p></div>
+</section><section><h2>3. Forward and backward chaining trees with substitutions</h2>
+<p><b>Forward chaining</b> is data-driven. It starts from the facts and, round after round, fires every rule whose body
+matches known facts, adding the instantiated head, until the query appears. The tree is read <b>bottom-up</b>: the
+leaves are facts, and each inner box is a fact derived by the rule and substitution θ shown under it.
+<b>Backward chaining</b> is goal-driven. It starts from the query, picks a rule whose head unifies with it (θ), and proves
+the rule's body as sub-goals, recursively, down to facts. The tree is read <b>top-down</b>. Variables are renamed apart
+before each use; θ is shown with the rule's own variable names.</p>
+<div class="query"><h3>Q1: “Is line 1 missing a colon?” → <code>missing_colon(l1)</code> · answer: YES</h3>
+<h4>(a) Forward chaining (11 rule firings before the goal appeared, 1.43 ms)</h4>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">missing_colon(l1)</div><div class="tnote">R3: {L/l1}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">compound_header(l1)</div><div class="tnote">R1: {L/l1, K/def}</div></div><div class="tkids"><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">starts_with(l1, def)</div><div class="tnote">given fact</div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">block_keyword(def)</div><div class="tnote">given fact</div></div></div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">lacks_colon(l1)</div><div class="tnote">given fact</div></div></div></div></div></div>
+<p class="small"><b>Firings on the path to the goal (agenda order):</b><br>round 1: R1 fires with {L/l1, K/def} ⇒ compound_header(l1)<br>round 2: R3 fires with {L/l1} ⇒ missing_colon(l1)</p>
+<h4>(b) Backward chaining (0.11 ms)</h4>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">missing_colon(l1)</div><div class="tnote">R3: {L/l1}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">compound_header(l1)</div><div class="tnote">R1: {L/l1, K/def}</div></div><div class="tkids"><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">starts_with(l1, def)</div><div class="tnote">fact F44</div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">block_keyword(def)</div><div class="tnote">fact F1</div></div></div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">lacks_colon(l1)</div><div class="tnote">fact F45</div></div></div></div></div></div>
+<p class="small"><b>Substitutions used (goal ← rule, θ):</b></p>
+<table class="small"><thead><tr><th>Goal (instantiated)</th><th>Rule and substitution θ</th></tr></thead><tbody><tr><td><code>missing_colon(l1)</code></td><td><code>R3: {L/l1}</code></td></tr><tr><td><code>compound_header(l1)</code></td><td><code>R1: {L/l1, K/def}</code></td></tr></tbody></table>
+<p class="small"><b>Explanation produced by the agent (<code>--why</code>):</b></p>
+<pre class="code small">- line 1 is missing its &#x27;:&#x27; (by rule R3)
+  - line 1 is a compound-statement header (by rule R1)
+    - line 1 starts with the word &#x27;def&#x27; (observed in the code / known fact)
+    - &#x27;def&#x27; is a block keyword (observed in the code / known fact)
+  - line 1 has no &#x27;:&#x27; at the top level (observed in the code / known fact)</pre></div>
+<div class="query"><h3>Q2: “What is wrong with line 5?” → <code>syntax_error(l5, E)</code> · answer: YES  E = assignment_in_condition</h3>
+<h4>(a) Forward chaining (18 rule firings before the goal appeared, 2.56 ms)</h4>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">syntax_error(l5, assignment_in_condition)</div><div class="tnote">R17: {L/l5}; answer {E/assignment_in_condition}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">assign_in_condition(l5)</div><div class="tnote">R7: {L/l5}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">conditional_header(l5)</div><div class="tnote">R2: {L/l5, K/if}</div></div><div class="tkids"><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">starts_with(l5, if)</div><div class="tnote">given fact</div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">conditional_keyword(if)</div><div class="tnote">given fact</div></div></div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">single_equals(l5)</div><div class="tnote">given fact</div></div></div></div></div></div></div></div>
+<p class="small"><b>Firings on the path to the goal (agenda order):</b><br>round 1: R2 fires with {L/l5, K/if} ⇒ conditional_header(l5)<br>round 2: R7 fires with {L/l5} ⇒ assign_in_condition(l5)<br>round 3: R17 fires with {L/l5} ⇒ syntax_error(l5, assignment_in_condition)</p>
+<h4>(b) Backward chaining (3.18 ms)</h4>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">syntax_error(l5, assignment_in_condition)</div><div class="tnote">R17: {L/l5}; answer {E/assignment_in_condition}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">assign_in_condition(l5)</div><div class="tnote">R7: {L/l5}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">conditional_header(l5)</div><div class="tnote">R2: {L/l5, K/if}</div></div><div class="tkids"><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">starts_with(l5, if)</div><div class="tnote">fact F59</div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">conditional_keyword(if)</div><div class="tnote">fact F12</div></div></div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">single_equals(l5)</div><div class="tnote">fact F61</div></div></div></div></div></div></div></div>
+<p class="small"><b>Substitutions used (goal ← rule, θ):</b></p>
+<table class="small"><thead><tr><th>Goal (instantiated)</th><th>Rule and substitution θ</th></tr></thead><tbody><tr><td><code>syntax_error(l5, assignment_in_condition)</code></td><td><code>R17: {L/l5}; answer {E/assignment_in_condition}</code></td></tr><tr><td><code>assign_in_condition(l5)</code></td><td><code>R7: {L/l5}</code></td></tr><tr><td><code>conditional_header(l5)</code></td><td><code>R2: {L/l5, K/if}</code></td></tr></tbody></table>
+<p class="small"><b>Explanation produced by the agent (<code>--why</code>):</b></p>
+<pre class="code small">- line 5 has the error assignment_in_condition (by rule R17)
+  - line 5 assigns inside a condition (by rule R7)
+    - line 5 is a condition header (by rule R2)
+      - line 5 starts with the word &#x27;if&#x27; (observed in the code / known fact)
+      - &#x27;if&#x27; introduces a condition (observed in the code / known fact)
+    - line 5 contains a single &#x27;=&#x27; (observed in the code / known fact)</pre></div>
+<div class="query"><h3>Q3: “How do I fix line 6?” → <code>fix(l6, A)</code> · answer: YES  A = append(&#x27;)&#x27;)</h3>
+<h4>(a) Forward chaining (11 rule firings before the goal appeared, 1.35 ms)</h4>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">fix(l6, append(&#x27;)&#x27;))</div><div class="tnote">R24: {L/l6, C/&#x27;)&#x27;, B/paren}; answer {A/append(&#x27;)&#x27;)}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">unclosed_bracket(l6, paren)</div><div class="tnote">R4: {L/l6, B/paren}</div></div><div class="tkids"><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">unmatched_open(l6, paren)</div><div class="tnote">given fact</div></div></div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">closer(paren, &#x27;)&#x27;)</div><div class="tnote">given fact</div></div></div></div></div></div>
+<p class="small"><b>Firings on the path to the goal (agenda order):</b><br>round 1: R4 fires with {L/l6, B/paren} ⇒ unclosed_bracket(l6, paren)<br>round 2: R24 fires with {L/l6, C/&#x27;)&#x27;, B/paren} ⇒ fix(l6, append(&#x27;)&#x27;))</p>
+<h4>(b) Backward chaining (0.20 ms)</h4>
+<div class="tree"><div class="tn"><div class="tbox goal"><span class="badge">QUERY</span><div class="ttext">fix(l6, append(&#x27;)&#x27;))</div><div class="tnote">R24: {L/l6, C/&#x27;)&#x27;, B/paren}; answer {A/append(&#x27;)&#x27;)}</div></div><div class="tkids"><div class="tn"><div class="tbox ok"><div class="ttext">unclosed_bracket(l6, paren)</div><div class="tnote">R4: {L/l6, B/paren}</div></div><div class="tkids"><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">unmatched_open(l6, paren)</div><div class="tnote">fact F91</div></div></div></div></div><div class="tn"><div class="tbox fact"><span class="badge">FACT</span><div class="ttext">closer(paren, &#x27;)&#x27;)</div><div class="tnote">fact F15</div></div></div></div></div></div>
+<p class="small"><b>Substitutions used (goal ← rule, θ):</b></p>
+<table class="small"><thead><tr><th>Goal (instantiated)</th><th>Rule and substitution θ</th></tr></thead><tbody><tr><td><code>fix(l6, append(&#x27;)&#x27;))</code></td><td><code>R24: {L/l6, C/&#x27;)&#x27;, B/paren}; answer {A/append(&#x27;)&#x27;)}</code></td></tr><tr><td><code>unclosed_bracket(l6, paren)</code></td><td><code>R4: {L/l6, B/paren}</code></td></tr></tbody></table>
+<p class="small"><b>Explanation produced by the agent (<code>--why</code>):</b></p>
+<pre class="code small">- line 6 is fixed by append(&#x27;)&#x27;) (by rule R24)
+  - line 6 has an unclosed paren (by rule R4)
+    - a paren opened on line 6 is never closed (observed in the code / known fact)
+  - a paren is closed with &#x27;)&#x27; (observed in the code / known fact)</pre></div>
+</section><section><h2>4. Comparison: with the API (Phase 1) vs without the API (Phase 2)</h2>
+<table class="cmp"><thead><tr><th>Criterion</th><th>With API (Phase 1 bot, LLM)</th><th>Without API (Phase 2 agent, logic KB)</th></tr></thead><tbody><tr><td><b>Correct answers</b></td><td><span class="fill">‹x/10 from Section 5›</span></td><td><b>9/10</b> on the queries in Section 5. It also restored the exact original code for 99.3% exact of errors injected into real GitHub code (Appendix C)</td></tr><tr><td><b>Different wording of the same question</b></td><td>Strong: understands almost any phrasing, including typos, other languages and vague questions</td><td>Weak: only the phrasings covered by its templates (e.g. “what is wrong with line N”, “how do I fix line N”) or a logic query. Anything else gets a help message, not a guess.</td></tr><tr><td><b>Made-up answers (hallucination)</b></td><td>Possible: it can invent an error, a wrong line number or a fix that does not compile, and it sounds confident either way</td><td><b>None.</b> Every YES is backed by a proof from the KB. If no rule applies, the answer is NO (Q10 in Section 5). Every repair is re-checked with <code>compile()</code>.</td></tr><tr><td><b>Explaining “why”</b></td><td>Fluent prose, but it is generated text, so it may not reflect how the answer was actually obtained</td><td>Exact and checkable: the proof tree (rules + substitutions) <i>is</i> the explanation, and <code>--why</code> turns it into English</td></tr><tr><td><b>Response time</b></td><td>Typically about 1–10 s per query (network round trip and text generation; depends on load) <span class="fill">‹your measured value›</span></td><td><b>3.9 ms</b> on average per query, measured. This includes fact extraction, inference, repair and the compile check</td></tr><tr><td><b>Cost</b></td><td>Paid per token, or a limited free tier; needs an API key and an account</td><td><b>Free.</b> Runs on any laptop and needs only Python</td></tr><tr><td><b>Offline use</b></td><td>No. Needs internet and the provider's service to be up</td><td><b>Yes.</b> Fully offline. Only <code>git clone</code> of a remote repository needs a network</td></tr><tr><td><b>Adding new knowledge</b></td><td>Cannot be taught directly. You can only change the prompt</td><td>Add a rule or fact to <code>knowledge_base.pl</code>. It takes effect immediately and is easy to review</td></tr></tbody></table>
+<h3>Which is better, and when? (half-page answer)</h3>
+<div class="essay">
+<p>The two bots fail in opposite ways. The Phase 1 bot, which calls a large-language-model API, is very
+<b>flexible</b>. It accepts a question in any wording and can comment on almost any code, including errors nobody
+anticipated, such as the missing commas in Q10. But it is <b>not guaranteed to be correct</b>. Its answers are predicted
+text, so it can invent a line number, describe an error that is not there, or suggest a fix that still does not compile,
+and it sounds equally confident when it is wrong. It also needs an internet connection and an API key, costs money per
+request, and takes seconds to answer.</p>
+<p>The Phase 2 agent is the reverse. It can only answer what its knowledge base describes: ten families of syntax
+errors and a handful of question patterns. Within that scope, every answer is <b>sound</b>. A YES comes with a proof
+built from facts observed in the file and explicit rules, and it can be shown three independent ways: forward
+chaining, backward chaining and proof by contradiction. All three give the same answer, and each prints the exact
+substitutions it used. Outside its scope it says <b>NO</b> and does not guess. Every repair is checked by the Python
+compiler before it is accepted, and files that already compile are never touched. On real repositories it made no
+false corrections in 211 valid files. It answers in milliseconds, is free, and works offline.</p>
+<p>For the job in this assignment, automatically correcting syntax in GitHub repositories, <b>Phase 2 is the better
+choice</b>. Changing someone else's code demands precision and an audit trail more than conversational flexibility, and
+the KB covers the errors that beginners make most often. The API approach is better as an assistant for unusual
+errors and free-form questions. A practical design combines them: the logic agent makes and verifies the fixes, and an
+LLM is consulted only when the KB answers NO, with its suggestion accepted only if it passes the same compile check.</p>
+</div></section><section><h2>5. Ten queries: Phase 1 vs Phase 2</h2>
+<p>Each query is a short buggy program and a question about it. Phase 2 answers were produced by
+<code>python evaluation/evaluate.py</code> (backward chaining; the repair was also applied and compiled).
+Phase 2 score: <b>9/10</b>. The Phase 1 column must be filled with your Phase 1 bot&#39;s answers: put them in <code>phase2/evaluation/queries.json</code> and re-run <code>python report/generate_report.py</code>.</p>
+<table class="q10"><thead><tr><th>#</th><th>Query (code + question)</th><th>Correct answer</th><th>Phase 1 answer (API bot)</th><th>Phase 2 answer (offline agent)</th><th>Which did better</th></tr></thead><tbody><tr><td>1</td><td><pre class='code tiny'>def greet(name)
+    print(&quot;Hi&quot;, name)</pre>“what is wrong with line 1”</td><td>Missing &#x27;:&#x27; at the end of the def header. Fix: def greet(name):</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>syntax_error(l1, E)</code><br>YES  E = missing_colon<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 4.0 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>2</td><td><pre class='code tiny'>x = 10
+if x = 10:
+    print(&quot;ten&quot;)</pre>“how do I fix line 2”</td><td>&#x27;=&#x27; is assignment; a condition needs &#x27;==&#x27;. Fix: if x == 10:</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>fix(l2, A)</code><br>YES  A = replace(&#x27;=&#x27;, &#x27;==&#x27;)<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 4.4 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>3</td><td><pre class='code tiny'>print(&quot;Hello world&quot;
+x = 1</pre>“what is wrong with line 1”</td><td>The &#x27;(&#x27; is never closed. Fix: print(&quot;Hello world&quot;)</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>syntax_error(l1, E)</code><br>YES  E = unclosed_bracket(paren)<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 3.3 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>4</td><td><pre class='code tiny'>name = &quot;Alice
+print(name)</pre>“how do I fix line 1”</td><td>Unterminated string literal. Fix: name = &quot;Alice&quot;</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>fix(l1, A)</code><br>YES  A = append(&#x27;&quot;&#x27;)<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 3.4 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>5</td><td><pre class='code tiny'>print &quot;Hello&quot;</pre>“what is wrong with line 1”</td><td>Python 2 print statement; Python 3 needs print(&quot;Hello&quot;)</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>syntax_error(l1, E)</code><br>YES  E = python2_print<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 3.2 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>6</td><td><pre class='code tiny'>n = 3
+whlie n &gt; 0:
+    n -= 1</pre>“how do I fix line 2”</td><td>&#x27;whlie&#x27; is a misspelling of &#x27;while&#x27;. Fix: while n &gt; 0:</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>fix(l2, A)</code><br>YES  A = replace(whlie, while)<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 7.9 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>7</td><td><pre class='code tiny'>def f():
+return 1</pre>“what is wrong with line 2”</td><td>IndentationError: expected an indented block after the def. Fix: indent &#x27;return 1&#x27;</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>syntax_error(l2, E)</code><br>YES  E = missing_indentation<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 3.9 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>8</td><td><pre class='code tiny'>x = 5
+    y = 6</pre>“what is wrong with line 2”</td><td>IndentationError: unexpected indent. Fix: remove the indentation of line 2</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>syntax_error(l2, E)</code><br>YES  E = unexpected_indentation<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 3.9 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>9</td><td><pre class='code tiny'>nums = [1, 2, 3)</pre>“how do I fix line 1”</td><td>&#x27;)&#x27; does not match the opening &#x27;[&#x27;. Fix: nums = [1, 2, 3]</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>fix(l1, A)</code><br>YES  A = replace(&#x27;)&#x27;, &#x27;]&#x27;)<br><span class='yes'>✓ correct</span><br><span class='small'>repaired code compiles: yes · 3.3 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr><tr><td>10</td><td><pre class='code tiny'>nums = [1 2 3]</pre>“what is wrong with line 1”</td><td>Missing commas between list items. Fix: nums = [1, 2, 3]</td><td><span class="fill">‹Phase 1 output›</span></td><td><code>syntax_error(l1, E)</code><br>NO<br><span class='no'>✗ not covered by KB, answers NO</span><br><span class='small'>repaired code compiles: no · 2.1 ms</span></td><td><span class="fill">‹Phase 1 / Phase 2 / tie›</span></td></tr></tbody></table>
+</section><section><h2>Appendix A. Rules of the knowledge base (labels used in the trees)</h2>
+<p>Static facts F1–F41 (keywords, bracket closers, quote characters, 22 common misspellings)
+come first in <code>knowledge_base.pl</code>. Fact numbers above F41 in the trees are facts extracted from the file being analysed.</p>
+<pre class="code small">  R1  compound_header(L) :- starts_with(L, K), block_keyword(K).
+  R2  conditional_header(L) :- starts_with(L, K), conditional_keyword(K).
+  R3  missing_colon(L) :- compound_header(L), lacks_colon(L).
+  R4  unclosed_bracket(L, B) :- unmatched_open(L, B).
+  R5  wrong_closer(L, Found, Expected) :- mismatched_close(L, Found, B), closer(B, Expected).
+  R6  unclosed_string(L, Q) :- unterminated_string(L, K), quote_char(K, Q).
+  R7  assign_in_condition(L) :- conditional_header(L), single_equals(L).
+  R8  old_print(L) :- starts_with(L, print), followed_by_operand(L).
+  R9  misspelt_keyword(L, W, K) :- starts_with(L, W), misspelling(W, K), followed_by_operand(L).
+ R10  missing_indent(M) :- compound_header(L), empty_body(L), next_code_line(L, M), not_indented_after(L, M).
+ R11  unexpected_indent(M) :- next_code_line(L, M), indented_more(M, L), plain_statement(L).
+ R12  extra_closer(L, C) :- unexpected_close(L, C).
+ R13  syntax_error(L, missing_colon) :- missing_colon(L).
+ R14  syntax_error(L, unclosed_bracket(B)) :- unclosed_bracket(L, B).
+ R15  syntax_error(L, mismatched_bracket(F, E)) :- wrong_closer(L, F, E).
+ R16  syntax_error(L, unterminated_string) :- unclosed_string(L, Q).
+ R17  syntax_error(L, assignment_in_condition) :- assign_in_condition(L).
+ R18  syntax_error(L, python2_print) :- old_print(L).
+ R19  syntax_error(L, misspelt_keyword(W, K)) :- misspelt_keyword(L, W, K).
+ R20  syntax_error(L, missing_indentation) :- missing_indent(L).
+ R21  syntax_error(L, unexpected_indentation) :- unexpected_indent(L).
+ R22  syntax_error(L, extra_bracket(C)) :- extra_closer(L, C).
+ R23  fix(L, append(&#x27;:&#x27;)) :- missing_colon(L).
+ R24  fix(L, append(C)) :- unclosed_bracket(L, B), closer(B, C).
+ R25  fix(L, replace(F, E)) :- wrong_closer(L, F, E).
+ R26  fix(L, append(Q)) :- unclosed_string(L, Q).
+ R27  fix(L, replace(&#x27;=&#x27;, &#x27;==&#x27;)) :- assign_in_condition(L).
+ R28  fix(L, wrap_in_parentheses) :- old_print(L).
+ R29  fix(L, replace(W, K)) :- misspelt_keyword(L, W, K).
+ R30  fix(L, indent) :- missing_indent(L).
+ R31  fix(L, dedent) :- unexpected_indent(L).
+ R32  fix(L, delete(C)) :- extra_closer(L, C).
+ R33  has_error(F) :- in_file(L, F), syntax_error(L, E).
+ R34  needs_repair(F) :- has_error(F).</pre>
+<h2>Appendix B. Demo: repairing <code>examples/student_grades.py</code></h2>
+<div class="two"><div><p><b>Before</b> (does not compile)</p><pre class="code"><span><span class="ln"> 1</span> improt math</span>
+<span><span class="ln"> 2</span>  </span>
+<span><span class="ln"> 3</span> def average(marks):</span>
+<span><span class="ln"> 4</span>     total = sum(marks)</span>
+<span><span class="ln"> 5</span>     retrun total / len(marks)</span>
+<span><span class="ln"> 6</span>  </span>
+<span><span class="ln"> 7</span> def grade(score):</span>
+<span><span class="ln"> 8</span>     if score &gt;= 90:</span>
+<span><span class="ln"> 9</span>         return &quot;A&quot;</span>
+<span><span class="ln">10</span>     elif score &gt;= 75</span>
+<span><span class="ln">11</span>         return &quot;B&quot;</span>
+<span><span class="ln">12</span>     else:</span>
+<span><span class="ln">13</span>     return &quot;C&quot;</span>
+<span><span class="ln">14</span>  </span>
+<span><span class="ln">15</span> students = {&quot;asha&quot;: [91, 88, 95], &quot;ravi&quot;: [70, 65, 80]]</span>
+<span><span class="ln">16</span> for name, marks in students.items():</span>
+<span><span class="ln">17</span>     avg = average(marks)</span>
+<span><span class="ln">18</span>     print &quot;Student:&quot;, name</span>
+<span><span class="ln">19</span>     print(&quot;Average: &quot; + str(round(avg, 2)</span>
+<span><span class="ln">20</span>     print(f&quot;Grade: {grade(avg)}&quot;)</span>
+<span><span class="ln">21</span> message = &#x27;done</span></pre></div>
+<div><p><b>After</b> (compiles: yes)</p><pre class="code"><span><span class="ln"> 1</span> import math</span>
+<span><span class="ln"> 2</span>  </span>
+<span><span class="ln"> 3</span> def average(marks):</span>
+<span><span class="ln"> 4</span>     total = sum(marks)</span>
+<span><span class="ln"> 5</span>     return total / len(marks)</span>
+<span><span class="ln"> 6</span>  </span>
+<span><span class="ln"> 7</span> def grade(score):</span>
+<span><span class="ln"> 8</span>     if score &gt;= 90:</span>
+<span><span class="ln"> 9</span>         return &quot;A&quot;</span>
+<span><span class="ln">10</span>     elif score &gt;= 75:</span>
+<span><span class="ln">11</span>         return &quot;B&quot;</span>
+<span><span class="ln">12</span>     else:</span>
+<span><span class="ln">13</span>         return &quot;C&quot;</span>
+<span><span class="ln">14</span>  </span>
+<span><span class="ln">15</span> students = {&quot;asha&quot;: [91, 88, 95], &quot;ravi&quot;: [70, 65, 80]}</span>
+<span><span class="ln">16</span> for name, marks in students.items():</span>
+<span><span class="ln">17</span>     avg = average(marks)</span>
+<span><span class="ln">18</span>     print(&quot;Student:&quot;, name)</span>
+<span><span class="ln">19</span>     print(&quot;Average: &quot; + str(round(avg, 2)))</span>
+<span><span class="ln">20</span>     print(f&quot;Grade: {grade(avg)}&quot;)</span>
+<span><span class="ln">21</span> message = &#x27;done&#x27;</span></pre></div></div>
+<p class="small"><b>Fixes derived and applied:</b><br>round 1: fix(l1, replace(improt, import))<br>round 1: fix(l5, replace(retrun, return))<br>round 1: fix(l10, append(&#x27;:&#x27;))<br>round 1: fix(l13, indent)<br>round 1: fix(l15, replace(&#x27;]&#x27;, &#x27;}&#x27;))<br>round 1: fix(l18, wrap_in_parentheses)<br>round 1: fix(l19, append(&#x27;)&#x27;))<br>round 1: fix(l21, append(&quot;&#x27;&quot;))<br>round 2: fix(l19, append(&#x27;)&#x27;))</p>
+<h2>Appendix C. Robustness test on real GitHub code</h2>
+<p><code>evaluation/mutation_test.py</code> cloned <code>psf/requests</code>, <code>pallets/click</code> and
+<code>pallets/flask</code>, injected <b>one</b> known syntax error into a valid file, and checked whether the agent
+restored the original exactly. It also scanned all 211 valid files: <b>0 false corrections</b>.</p>
+<pre class="code small">error injected         cases  compiles   exact
+remove header colon       60        60      60
+== becomes = in if        43        43      43
+drop closing paren        60        59      59
+misspell return           60        59      59
+dedent block body         60        60      60
+TOTAL                    283       281     281   (99.3% compile, 99.3% exact)
+</pre>
+</section></body></html>

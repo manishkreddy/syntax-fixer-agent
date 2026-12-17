@@ -1,0 +1,7 @@
+error injected         cases  compiles   exact
+remove header colon       60        60      60
+== becomes = in if        43        43      43
+drop closing paren        60        59      59
+misspell return           60        59      59
+dedent block body         60        60      60
+TOTAL                    283       281     281   (99.3% compile, 99.3% exact)
